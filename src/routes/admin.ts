@@ -510,4 +510,43 @@ router.patch('/pricing', (req: AuthRequest, res: Response) => {
   }
 });
 
+// ============ APP SETTINGS ============
+
+// GET /api/admin/settings
+router.get('/settings', (req: AuthRequest, res: Response) => {
+  try {
+    res.json({ settings: db.getAppSettings() });
+  } catch (error) {
+    console.error('Admin get settings error:', error);
+    res.status(500).json({ error: 'Failed to get settings' });
+  }
+});
+
+// PATCH /api/admin/settings
+router.patch('/settings', (req: AuthRequest, res: Response) => {
+  try {
+    const { free_trial_days, card_visibility } = req.body;
+
+    const updates: { free_trial_days?: number; card_visibility?: typeof req.body.card_visibility } = {};
+    
+    if (free_trial_days !== undefined) {
+      if (typeof free_trial_days !== 'number' || free_trial_days < 1) {
+        res.status(400).json({ error: 'free_trial_days must be a positive number' });
+        return;
+      }
+      updates.free_trial_days = free_trial_days;
+    }
+    
+    if (card_visibility !== undefined) {
+      updates.card_visibility = card_visibility;
+    }
+
+    const settings = db.updateAppSettings(updates);
+    res.json({ settings });
+  } catch (error) {
+    console.error('Admin update settings error:', error);
+    res.status(500).json({ error: 'Failed to update settings' });
+  }
+});
+
 export default router;

@@ -121,4 +121,14 @@ router.get('/pricing', (req, res: Response) => {
   }
 });
 
+// GET /api/settings - Public endpoint for app settings (card visibility, trial days)
+router.get('/settings', (req, res: Response) => {
+  try {
+    res.json({ settings: db.getAppSettings() });
+  } catch (error) {
+    console.error('Get settings error:', error);
+    res.status(500).json({ error: 'Failed to get settings' });
+  }
+});
+
 export default router;

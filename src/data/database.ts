@@ -14,6 +14,8 @@ import type {
   Page,
   RefreshToken,
   PricingConfig,
+  AppSettings,
+  CardVisibilitySettings,
 } from '../types';
 
 class InMemoryDatabase {
@@ -34,6 +36,29 @@ class InMemoryDatabase {
     annual_price: 88.88,
     trial_days: 7,
     currency: 'USD',
+  };
+
+  // Default card visibility: all cards visible on all devices
+  private defaultCardVisibility: CardVisibilitySettings = {
+    heroCarousel: { desktop: true, tablet: true, mobile: true },
+    todayCard: { desktop: true, tablet: true, mobile: true },
+    sparksRewards: { desktop: true, tablet: true, mobile: true },
+    tribesCard: { desktop: true, tablet: true, mobile: true },
+    latestWin: { desktop: true, tablet: true, mobile: true },
+    manifestedWins: { desktop: true, tablet: true, mobile: true },
+    personalGreeting: { desktop: true, tablet: true, mobile: true },
+    exploreByIntention: { desktop: true, tablet: true, mobile: true },
+    startYourJourney: { desktop: true, tablet: true, mobile: true },
+    whatOthersLove: { desktop: true, tablet: true, mobile: true },
+    editorsPicks: { desktop: true, tablet: true, mobile: true },
+    userStories: { desktop: true, tablet: true, mobile: true },
+    blogSection: { desktop: true, tablet: true, mobile: true },
+    newsletterSignup: { desktop: true, tablet: true, mobile: true },
+  };
+
+  appSettings: AppSettings = {
+    free_trial_days: 7,
+    card_visibility: this.defaultCardVisibility,
   };
 
   constructor() {
@@ -217,6 +242,20 @@ class InMemoryDatabase {
         this.refreshTokens.delete(key);
       }
     }
+  }
+
+  getAppSettings(): AppSettings {
+    return this.appSettings;
+  }
+
+  updateAppSettings(updates: Partial<AppSettings>): AppSettings {
+    if (updates.free_trial_days !== undefined) {
+      this.appSettings.free_trial_days = updates.free_trial_days;
+    }
+    if (updates.card_visibility !== undefined) {
+      this.appSettings.card_visibility = updates.card_visibility;
+    }
+    return this.appSettings;
   }
 }
 
